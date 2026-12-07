@@ -32,6 +32,8 @@ window.__ModuleLoader__.load({
     var DEEPWATER_WALLPAPER_URL = '/dsh-liquid-glass/assets/liquid-glass-deepwater.' + DEEPWATER_WALLPAPER_HASH + '.jpg'
     var BACKGROUND_OPACITY_STORAGE = 'dsh-liquid-glass.background.opacity'
     var GLASS_BLUR_STORAGE = 'dsh-liquid-glass.glass.blur'
+    // 壁纸层自身模糊（亚克力磨砂底）。与 GLASS_BLUR_STORAGE 是两个独立概念。
+    var WALLPAPER_BLUR_STORAGE = 'dsh-liquid-glass.wallpaper.blur'
     var DEFAULT_WALLPAPER_OPACITY = 0.88
     var DEFAULT_GLASS_BLUR = 20
     // Sidebar / title A / conversation H share the samasante field.
@@ -93,11 +95,21 @@ window.__ModuleLoader__.load({
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
+  /* 壁纸层自身模糊（亚克力磨砂底），与玻璃岛的 backdrop blur 无关。
+     0px 时 filter 无效果，浏览器会跳过该合成层，不影响未开启的用户。 */
+  filter: blur(var(--lg-wallpaper-blur, 0px));
+  /* blur 会让四周露出底色形成白边；放大 1.06 把羽化边推出视口。
+     0px 时缩放仍生效但肉眼无差异（背景 cover 本来就溢出）。 */
+  transform: scale(var(--lg-wallpaper-scale, 1));
+  transform-origin: center;
+  will-change: filter;
 }
 
 /* L0 tokens */
 body[data-dsh-liquid-glass] {
   --lg-wallpaper-opacity: 0.88;
+  --lg-wallpaper-blur: 0px;
+  --lg-wallpaper-scale: 1;
   --lg-glass-blur: 20px;
   --lg-shell-bg: rgba(255, 255, 255, 0.52);
   --lg-pane-bg: rgba(255, 255, 255, 0.52);
@@ -950,6 +962,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
       'dsh-liquid-glass.background': 'wallpaper',   // ⚠️ 键名必须是 BACKGROUND_STORAGE 的值
       'dsh-liquid-glass.glass.blur': 'glassBlur',
       'dsh-liquid-glass.background.opacity': 'backgroundOpacity',
+      'dsh-liquid-glass.wallpaper.blur': 'wallpaperBlur',
     }
     var KEY_TO_SERVER = {}
     Object.keys(SERVER_KEY_MAP).forEach(function (k) { KEY_TO_SERVER[k] = SERVER_KEY_MAP[k] })
@@ -1003,7 +1016,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
       var field = KEY_TO_SERVER[key]
       if (field === undefined) return
       var patch = {}
-      if (field === 'glassBlur' || field === 'backgroundOpacity') {
+      if (field === 'glassBlur' || field === 'backgroundOpacity' || field === 'wallpaperBlur') {
         var num = Number(value)
         if (!Number.isFinite(num)) return
         patch[field] = num
@@ -1051,7 +1064,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
             try { raw = window.localStorage.getItem(localKey) } catch (_e) { return }
             if (raw === null) return
             var field = SERVER_KEY_MAP[localKey]
-            if (field === 'glassBlur' || field === 'backgroundOpacity') {
+            if (field === 'glassBlur' || field === 'backgroundOpacity' || field === 'wallpaperBlur') {
               var num = Number(raw)
               if (Number.isFinite(num)) patch[field] = num
             } else patch[field] = raw
@@ -1354,6 +1367,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
         libraryBudget: '导入图片总容量不足，请先移除一张图片',
         opacity: '壁纸透明度',
         blur: '玻璃模糊',
+        wallpaperBlur: '壁纸模糊',
         glass: '液态玻璃',
         glassOn: '已开启',
         glassOff: '已关闭',
@@ -1374,6 +1388,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
         libraryBudget: 'Not enough space for imported images; remove one first',
         opacity: 'Wallpaper opacity',
         blur: 'Glass blur',
+        wallpaperBlur: 'Wallpaper blur',
         glass: 'Liquid Glass',
         glassOn: 'On',
         glassOff: 'Off',
@@ -1644,6 +1659,14 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
 
     function writeGlassBlur(value) {
       return storageSet(GLASS_BLUR_STORAGE, String(value))
+    }
+
+    function readWallpaperBlur() {
+      return readNumber(WALLPAPER_BLUR_STORAGE, 0, 40, 0)
+    }
+
+    function writeWallpaperBlur(value) {
+      return storageSet(WALLPAPER_BLUR_STORAGE, String(value))
     }
 
     // Layer: SDF primitives and SVG filter markup.
@@ -2387,10 +2410,18 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
             var element = ensureWallpaperElement()
             element.removeAttribute('data-ice')
             element.style.backgroundImage = backgroundCss(background.id, background.custom)
-            element.style.filter = 'none'
+            // ⚠️ 不要在这里写 filter: none —— 内联样式优先级高于 CSS 规则，
+            // 会把 tokens.js 里壁纸层的 blur(var(--lg-wallpaper-blur)) 一并覆盖掉。
+            // 壁纸模糊改由下方 --lg-wallpaper-blur 变量驱动（20261207 修）。
+            element.style.filter = ''
             element.style.opacity = String(background.opacity)
           }
           document.body.style.setProperty('--lg-glass-blur', readGlassBlur() + 'px')
+          // 壁纸层模糊：blur + 反向位移补偿。放大倍数随半径线性增长，
+          // 保证任何半径下四周都不露底（1 + r/600 在 40px 时约 1.067）。
+          var wpBlur = readWallpaperBlur()
+          document.body.style.setProperty('--lg-wallpaper-blur', wpBlur + 'px')
+          document.body.style.setProperty('--lg-wallpaper-scale', String(wpBlur > 0 ? 1 + wpBlur / 600 : 1))
           if (glassOn) {
             glassOwners.add(id)
             document.body.setAttribute(GLASS_ATTRIBUTE, surfaceScheme(theme, background))
@@ -2569,6 +2600,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
       var chooseBackground = actions.chooseBackground
       var updateOpacity = actions.updateOpacity
       var updateGlassBlur = actions.updateGlassBlur
+      var updateWallpaperBlur = actions.updateWallpaperBlur
       var onFile = actions.onFile
       var removeCustom = actions.removeCustom
       var card = function (extra) {
@@ -2686,6 +2718,16 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
           }),
           el('span', null, state.glassBlur + 'px'),
         ),
+        el('label', { 'data-liquid-glass-slider-row': '' },
+          el('span', null, copy('wallpaperBlur')),
+          el('input', {
+            type: 'range', min: 0, max: 40, step: 1,
+            'data-liquid-glass-wallpaper-blur': '',
+            value: state.wallpaperBlur,
+            onChange: function (event) { updateWallpaperBlur(Number(event.target.value)) },
+          }),
+          el('span', null, state.wallpaperBlur + 'px'),
+        ),
         state.status === '' ? null : el('div', { role: 'status', style: { fontSize: 12 } }, state.status),
       )
     }
@@ -2695,7 +2737,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
       var theme = props.theme
       var controller = props.controller
       var statePair = React.useState(function () {
-        return { glass: readGlassEnabled(), background: readBackgroundState(theme), glassBlur: readGlassBlur(), status: '' }
+        return { glass: readGlassEnabled(), background: readBackgroundState(theme), glassBlur: readGlassBlur(), wallpaperBlur: readWallpaperBlur(), status: '' }
       })
       var state = statePair[0]
       var setState = statePair[1]
@@ -2710,7 +2752,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
         var unsubscribe = controller.subscribeSettings(function () {
           if (!importBag.live) return
           setState(function (current) {
-            return { glass: readGlassEnabled(), background: readBackgroundState(theme), glassBlur: readGlassBlur(), status: current.status }
+            return { glass: readGlassEnabled(), background: readBackgroundState(theme), glassBlur: readGlassBlur(), wallpaperBlur: readWallpaperBlur(), status: current.status }
           })
         })
         return function () {
@@ -2775,6 +2817,17 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
         refresh({ glassBlur: next }, failStatus(persisted))
       }
 
+      /**
+       * 壁纸层自身模糊。与玻璃岛 blur 独立：这里改的是壁纸图片本身的 filter。
+       * 上限 40 与玻璃模糊对齐，便于用户理解两个滑块的量纲一致。
+       */
+      var updateWallpaperBlur = function (value) {
+        var next = clamp(value, 0, 40, state.wallpaperBlur)
+        refresh({ wallpaperBlur: next }, '')
+        var persisted = writeWallpaperBlur(next)
+        if (!persisted) refresh({ wallpaperBlur: next }, failStatus(false))
+      }
+
       var onFile = function (event) {
         var input = event.currentTarget || event.target
         var file = input && input.files && input.files[0]
@@ -2797,7 +2850,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
               setState({
                 glass: readGlassEnabled(),
                 background: background,
-                glassBlur: readGlassBlur(),
+                glassBlur: readGlassBlur(), wallpaperBlur: readWallpaperBlur(),
                 status: copy('customFull'),
               })
               return
@@ -2806,7 +2859,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
               setState({
                 glass: readGlassEnabled(),
                 background: background,
-                glassBlur: readGlassBlur(),
+                glassBlur: readGlassBlur(), wallpaperBlur: readWallpaperBlur(),
                 status: copy('libraryBudget'),
               })
               return
@@ -2833,7 +2886,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
           setState({
             glass: readGlassEnabled(),
             background: readBackgroundState(theme),
-            glassBlur: readGlassBlur(),
+            glassBlur: readGlassBlur(), wallpaperBlur: readWallpaperBlur(),
             status: String(error && error.message ? error.message : error),
           })
         }).then(function () {
@@ -2865,6 +2918,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
         chooseBackground: chooseBackground,
         updateOpacity: updateOpacity,
         updateGlassBlur: updateGlassBlur,
+        updateWallpaperBlur: updateWallpaperBlur,
         onFile: onFile,
         removeCustom: removeCustom,
       })

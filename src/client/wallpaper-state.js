@@ -257,3 +257,11 @@
     function writeGlassBlur(value) {
       return storageSet(GLASS_BLUR_STORAGE, String(value))
     }
+
+    function readWallpaperBlur() {
+      return readNumber(WALLPAPER_BLUR_STORAGE, 0, 40, 0)
+    }
+
+    function writeWallpaperBlur(value) {
+      return storageSet(WALLPAPER_BLUR_STORAGE, String(value))
+    }

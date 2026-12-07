@@ -29,6 +29,14 @@ const configSchema = z.object({
   wallpaper: z.string().default('ice'),
   glassBlur: z.number().default(20),
   backgroundOpacity: z.number().default(0.88),
+  /**
+   * 壁纸层自身的模糊半径（px）。0 = 不模糊（默认，保持壁纸清晰）。
+   * 与 glassBlur 是两个独立概念：
+   *   glassBlur     = 玻璃岛**背后**的内容模糊（backdrop-filter）
+   *   wallpaperBlur = 壁纸**图片本身**的模糊（filter），做亚克力磨砂底
+   * 上限 40，实用区 4~16：超过 16 细节全糊且低端机 GPU 开销明显。
+   */
+  wallpaperBlur: z.number().default(0),
 })
 
 /* ⚠️ 不要给 schema 标 meta.volatile（20261027 实测踩坑）。
@@ -44,7 +52,7 @@ const configSchema = z.object({
 export const Config = configSchema
 
 // PUT 白名单：只接受这些键，防止客户端把响应里附带的服务端字段透传回来。
-const CONFIG_KEYS = ['effect', 'skin', 'wallpaper', 'glassBlur', 'backgroundOpacity']
+const CONFIG_KEYS = ['effect', 'skin', 'wallpaper', 'glassBlur', 'backgroundOpacity', 'wallpaperBlur']
 const pickConfigKeys = (input) => {
   const picked = {}
   if (input === null || typeof input !== 'object') return picked
@@ -281,6 +289,7 @@ const CONFIG_DEFAULTS = {
   wallpaper: 'ice',
   glassBlur: 20,
   backgroundOpacity: 0.88,
+  wallpaperBlur: 0,
 }
 
 export function apply(ctx, pluginConfig) {

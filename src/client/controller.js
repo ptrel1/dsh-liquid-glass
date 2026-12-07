@@ -109,10 +109,18 @@
             var element = ensureWallpaperElement()
             element.removeAttribute('data-ice')
             element.style.backgroundImage = backgroundCss(background.id, background.custom)
-            element.style.filter = 'none'
+            // ⚠️ 不要在这里写 filter: none —— 内联样式优先级高于 CSS 规则，
+            // 会把 tokens.js 里壁纸层的 blur(var(--lg-wallpaper-blur)) 一并覆盖掉。
+            // 壁纸模糊改由下方 --lg-wallpaper-blur 变量驱动（20261207 修）。
+            element.style.filter = ''
             element.style.opacity = String(background.opacity)
           }
           document.body.style.setProperty('--lg-glass-blur', readGlassBlur() + 'px')
+          // 壁纸层模糊：blur + 反向位移补偿。放大倍数随半径线性增长，
+          // 保证任何半径下四周都不露底（1 + r/600 在 40px 时约 1.067）。
+          var wpBlur = readWallpaperBlur()
+          document.body.style.setProperty('--lg-wallpaper-blur', wpBlur + 'px')
+          document.body.style.setProperty('--lg-wallpaper-scale', String(wpBlur > 0 ? 1 + wpBlur / 600 : 1))
           if (glassOn) {
             glassOwners.add(id)
             document.body.setAttribute(GLASS_ATTRIBUTE, surfaceScheme(theme, background))

@@ -4,6 +4,7 @@
       var chooseBackground = actions.chooseBackground
       var updateOpacity = actions.updateOpacity
       var updateGlassBlur = actions.updateGlassBlur
+      var updateWallpaperBlur = actions.updateWallpaperBlur
       var onFile = actions.onFile
       var removeCustom = actions.removeCustom
       var card = function (extra) {
@@ -120,6 +121,16 @@
             onChange: function (event) { updateGlassBlur(Number(event.target.value)) },
           }),
           el('span', null, state.glassBlur + 'px'),
+        ),
+        el('label', { 'data-liquid-glass-slider-row': '' },
+          el('span', null, copy('wallpaperBlur')),
+          el('input', {
+            type: 'range', min: 0, max: 40, step: 1,
+            'data-liquid-glass-wallpaper-blur': '',
+            value: state.wallpaperBlur,
+            onChange: function (event) { updateWallpaperBlur(Number(event.target.value)) },
+          }),
+          el('span', null, state.wallpaperBlur + 'px'),
         ),
         state.status === '' ? null : el('div', { role: 'status', style: { fontSize: 12 } }, state.status),
       )

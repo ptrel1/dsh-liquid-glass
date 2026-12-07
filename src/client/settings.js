@@ -3,7 +3,7 @@
       var theme = props.theme
       var controller = props.controller
       var statePair = React.useState(function () {
-        return { glass: readGlassEnabled(), background: readBackgroundState(theme), glassBlur: readGlassBlur(), status: '' }
+        return { glass: readGlassEnabled(), background: readBackgroundState(theme), glassBlur: readGlassBlur(), wallpaperBlur: readWallpaperBlur(), status: '' }
       })
       var state = statePair[0]
       var setState = statePair[1]
@@ -18,7 +18,7 @@
         var unsubscribe = controller.subscribeSettings(function () {
           if (!importBag.live) return
           setState(function (current) {
-            return { glass: readGlassEnabled(), background: readBackgroundState(theme), glassBlur: readGlassBlur(), status: current.status }
+            return { glass: readGlassEnabled(), background: readBackgroundState(theme), glassBlur: readGlassBlur(), wallpaperBlur: readWallpaperBlur(), status: current.status }
           })
         })
         return function () {
@@ -83,6 +83,17 @@
         refresh({ glassBlur: next }, failStatus(persisted))
       }
 
+      /**
+       * 壁纸层自身模糊。与玻璃岛 blur 独立：这里改的是壁纸图片本身的 filter。
+       * 上限 40 与玻璃模糊对齐，便于用户理解两个滑块的量纲一致。
+       */
+      var updateWallpaperBlur = function (value) {
+        var next = clamp(value, 0, 40, state.wallpaperBlur)
+        refresh({ wallpaperBlur: next }, '')
+        var persisted = writeWallpaperBlur(next)
+        if (!persisted) refresh({ wallpaperBlur: next }, failStatus(false))
+      }
+
       var onFile = function (event) {
         var input = event.currentTarget || event.target
         var file = input && input.files && input.files[0]
@@ -105,7 +116,7 @@
               setState({
                 glass: readGlassEnabled(),
                 background: background,
-                glassBlur: readGlassBlur(),
+                glassBlur: readGlassBlur(), wallpaperBlur: readWallpaperBlur(),
                 status: copy('customFull'),
               })
               return
@@ -114,7 +125,7 @@
               setState({
                 glass: readGlassEnabled(),
                 background: background,
-                glassBlur: readGlassBlur(),
+                glassBlur: readGlassBlur(), wallpaperBlur: readWallpaperBlur(),
                 status: copy('libraryBudget'),
               })
               return
@@ -141,7 +152,7 @@
           setState({
             glass: readGlassEnabled(),
             background: readBackgroundState(theme),
-            glassBlur: readGlassBlur(),
+            glassBlur: readGlassBlur(), wallpaperBlur: readWallpaperBlur(),
             status: String(error && error.message ? error.message : error),
           })
         }).then(function () {
@@ -173,6 +184,7 @@
         chooseBackground: chooseBackground,
         updateOpacity: updateOpacity,
         updateGlassBlur: updateGlassBlur,
+        updateWallpaperBlur: updateWallpaperBlur,
         onFile: onFile,
         removeCustom: removeCustom,
       })

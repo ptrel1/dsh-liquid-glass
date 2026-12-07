@@ -8,11 +8,21 @@
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
+  /* 壁纸层自身模糊（亚克力磨砂底），与玻璃岛的 backdrop blur 无关。
+     0px 时 filter 无效果，浏览器会跳过该合成层，不影响未开启的用户。 */
+  filter: blur(var(--lg-wallpaper-blur, 0px));
+  /* blur 会让四周露出底色形成白边；放大 1.06 把羽化边推出视口。
+     0px 时缩放仍生效但肉眼无差异（背景 cover 本来就溢出）。 */
+  transform: scale(var(--lg-wallpaper-scale, 1));
+  transform-origin: center;
+  will-change: filter;
 }
 
 /* L0 tokens */
 body[data-dsh-liquid-glass] {
   --lg-wallpaper-opacity: 0.88;
+  --lg-wallpaper-blur: 0px;
+  --lg-wallpaper-scale: 1;
   --lg-glass-blur: 20px;
   --lg-shell-bg: rgba(255, 255, 255, 0.52);
   --lg-pane-bg: rgba(255, 255, 255, 0.52);

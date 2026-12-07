@@ -19,6 +19,7 @@
       'dsh-liquid-glass.background': 'wallpaper',   // ⚠️ 键名必须是 BACKGROUND_STORAGE 的值
       'dsh-liquid-glass.glass.blur': 'glassBlur',
       'dsh-liquid-glass.background.opacity': 'backgroundOpacity',
+      'dsh-liquid-glass.wallpaper.blur': 'wallpaperBlur',
     }
     var KEY_TO_SERVER = {}
     Object.keys(SERVER_KEY_MAP).forEach(function (k) { KEY_TO_SERVER[k] = SERVER_KEY_MAP[k] })
@@ -72,7 +73,7 @@
       var field = KEY_TO_SERVER[key]
       if (field === undefined) return
       var patch = {}
-      if (field === 'glassBlur' || field === 'backgroundOpacity') {
+      if (field === 'glassBlur' || field === 'backgroundOpacity' || field === 'wallpaperBlur') {
         var num = Number(value)
         if (!Number.isFinite(num)) return
         patch[field] = num
@@ -120,7 +121,7 @@
             try { raw = window.localStorage.getItem(localKey) } catch (_e) { return }
             if (raw === null) return
             var field = SERVER_KEY_MAP[localKey]
-            if (field === 'glassBlur' || field === 'backgroundOpacity') {
+            if (field === 'glassBlur' || field === 'backgroundOpacity' || field === 'wallpaperBlur') {
               var num = Number(raw)
               if (Number.isFinite(num)) patch[field] = num
             } else patch[field] = raw

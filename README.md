@@ -27,6 +27,7 @@ DeepSeek Harness（DSH）Web 皮肤：在官方**浅色 / 深色 / 跟随系统*
 - **壁纸预设**：冰原（浅色）、深水（深色），也可导入自己的图
 - **壁纸透明度**：只改壁纸本身，不糊整张图
 - **玻璃模糊**：只糊每个玻璃岛背后那一层（侧栏、标题、正文、输入区）
+- **壁纸模糊（亚克力）**：给壁纸本身加磨砂，做出亚克力底材质感。与「玻璃模糊」独立，可只糊壁纸不糊玻璃岛
 - **液态玻璃开关**：关材质后官方表面回来，壁纸可以继续留着
 - **不抢官方几何**：会话滚动仍由 `data-conversation-scroll` 管，输入区 sticky 不改
 
@@ -46,9 +47,10 @@ dsh plugin --profile web add github:ptrel1/dsh-liquid-glass
 | --- | --- |
 | Wallpaper | 预设 / 导入。滑杆只改壁纸透明度。 |
 | Glass blur | 每个玻璃岛背后的 backdrop blur。壁纸保持清晰。 |
+| Wallpaper blur | 壁纸图片自身的模糊（亚克力磨砂）。0 = 清晰，建议 8~16；超过 16 细节全糊。 |
 | Liquid Glass | 开/关材质。关了恢复官方表面，壁纸可单独留着。 |
 
-旧的「壁纸模糊」存储键不再读取，也不会自动换成新的玻璃模糊。
+⚠️ **两个模糊互不影响**：`Glass blur` 作用于玻璃岛背后（backdrop-filter），`Wallpaper blur` 作用于壁纸图片本身（filter）。旧的壁纸模糊存储键不再读取，也不会自动映射到新的 `dsh-liquid-glass.wallpaper.blur`。
 
 ## 配置持久化与多设备同步
 

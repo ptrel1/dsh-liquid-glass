@@ -18,6 +18,8 @@
     var DEEPWATER_WALLPAPER_URL = '/dsh-liquid-glass/assets/liquid-glass-deepwater.' + DEEPWATER_WALLPAPER_HASH + '.jpg'
     var BACKGROUND_OPACITY_STORAGE = 'dsh-liquid-glass.background.opacity'
     var GLASS_BLUR_STORAGE = 'dsh-liquid-glass.glass.blur'
+    // 壁纸层自身模糊（亚克力磨砂底）。与 GLASS_BLUR_STORAGE 是两个独立概念。
+    var WALLPAPER_BLUR_STORAGE = 'dsh-liquid-glass.wallpaper.blur'
     var DEFAULT_WALLPAPER_OPACITY = 0.88
     var DEFAULT_GLASS_BLUR = 20
     // Sidebar / title A / conversation H share the samasante field.
