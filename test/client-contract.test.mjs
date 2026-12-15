@@ -382,7 +382,7 @@ test('each glass island owns a local ::before material', () => {
   assert.match(clientSource, /mapSize: 768/)
   assert.match(clientSource, /islandMapSize/)
   assert.match(title, /border-radius:\s*var\(--lg-radius-shell\)/)
-  assert.match(title, /clip-path:\s*inset\(0 round var\(--lg-radius-shell\)\)/)
+  assert.doesNotMatch(title, /clip-path:/)
   assert.match(pane, /clip-path:\s*inset\(0 round var\(--lg-radius-shell\)\)/)
   assert.match(cssBlock("[data-slot='sidebar'] > :first-child::before"), /overflow:\s*hidden/)
   assert.match(pane, /overflow:\s*hidden/)

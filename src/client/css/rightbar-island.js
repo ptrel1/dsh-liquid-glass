@@ -30,7 +30,7 @@ body[data-dsh-liquid-glass] [data-sidebar-right-panel]::before {
   background: var(--lg-shell-bg);
   background-clip: padding-box;
   overflow: hidden;
-  clip-path: inset(0 round var(--lg-radius-shell));
+  /* 同标题岛：不叠 clip-path，避免削掉圆角处 1px 描边。 */
   -webkit-backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
   backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
   border-radius: var(--lg-radius-shell);

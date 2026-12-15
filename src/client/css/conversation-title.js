@@ -35,7 +35,9 @@ body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::before {
   background: var(--lg-pane-bg);
   background-clip: padding-box;
   overflow: hidden;
-  clip-path: inset(0 round var(--lg-radius-shell));
+  /* 不写 clip-path: inset(0 round ...)：它与 border-radius 同半径重叠，会把
+     inset box-shadow 的 1px 描边在圆角外沿切掉一半（实测左侧/圆角断开）。
+     border-radius + overflow:hidden 已足够裁剪材质。 */
   -webkit-backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
   -webkit-backdrop-filter: url(#lg-island-lens-title) blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
   backdrop-filter: url(#lg-island-lens-title) blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
