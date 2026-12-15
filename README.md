@@ -2,7 +2,7 @@
 
 DeepSeek Harness（DSH）Web 皮肤：在官方**浅色 / 深色 / 跟随系统**之上叠加壁纸，以及可选的液态玻璃岛。
 
-对照官方基线：DeepSeek Harness `47f943859bef60e4160492346772ded9b24f765a`。
+对照官方基线：DeepSeek Harness **0.3.0**（本 fork 最初基线 `47f943859bef60e4160492346772ded9b24f765a`；0.3.0 适配见下方「四、DSH 0.3.0 适配」）。
 
 > ## ⚠️ 这是 fork，不是原版
 >
@@ -119,6 +119,25 @@ src/client/
   ├── storage.js      本地读写 + 服务端 config 同步
   └── sync-queue.js   写入队列 + revision 轮询（带 stop）
 ```
+
+### 四、DSH 0.3.0 适配（v0.14.0，20261215）
+
+DSH 0.3.0 改了会话区/头部的 DOM 命名，并新增右侧栏（dockkit）。旧选择器失配后，
+正文岛、标题岛会退回官方直角底，右侧栏则完全没有玻璃材质 —— 观感就是"很多尖角"。
+本版按 0.3.0 DOM 对齐：
+
+| 面 | 0.2.x（旧） | 0.3.0（新） |
+|---|---|---|
+| 会话根（正文/hero 岛）| `[data-slot='conversation'] > [data-phase]` | `[data-slot='main.conversation'] > [data-phase]` |
+| 头部（标题岛）| `[data-slot='conversation.session.header'] > header` | `[data-slot='conversation.header'] > header` |
+| Trajectory 覆盖层 | `[data-conversation-composer-overlay]` | `[data-composer-overlay]` |
+| 右侧栏（新增）| 无 | `[data-sidebar-right-panel]::before` 玻璃岛：28px shell 圆角 + 8px gutter + blur；内层 `[data-dockkit-*]` 透明 |
+
+- 选择器与运行时查询同步更新：`css/conversation-pane.js`、`css/conversation-title.js`、
+  `css/conversation-scroll.js`、`css/cards.js`、`css/a11y.js`、`metrics.js`、`optics-measure.js`
+- 新增 `src/client/css/rightbar-island.js`（三栏共用同一套圆角/材质语言）
+- 测试 fixtures 升级为 0.3.0 DOM（`test/fixtures/dsh-0.3.0*.html`），契约测试同步改选择器
+- ⚠️ 本版 CSS 按 0.3.0 写入，不再匹配 0.2.x 的 `conversation` 槽名（在 0.2.x 上会退回官方表面）
 
 ## 与上游的关系
 
