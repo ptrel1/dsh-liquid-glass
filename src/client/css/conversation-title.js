@@ -1,7 +1,12 @@
     // Layer: Title island, utilities, side-card offset.
     var cssConversationTitle = String.raw`
-/* Header chrome stays transparent. Official header already position:relative. */
+/* Header chrome stays transparent.
+   0.3.0 修复：官方 header 现在是 position:static（0.2.x 是 relative）。若不自己
+   声明 relative，下面的 ::before（position:absolute）会以更外层的 .wSkVaW_root
+   作为包含块 → 撑满整个正文区（实测 986px），其 backdrop-filter 会把后方正文
+   一起糊掉（整页发虚）。加 position:relative 后 ::before 只在 40px 标题条内。 */
 body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header {
+  position: relative;
   isolation: isolate;
   z-index: 6;
   background: transparent;

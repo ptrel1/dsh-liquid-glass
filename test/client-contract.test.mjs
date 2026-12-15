@@ -76,6 +76,11 @@ test('CSS blacklist: scroll owner and composer seat keep official geometry', () 
   assert.doesNotMatch(clientSource, /--lg-composer-mask/)
 })
 
+test('title island plate is contained by the header (0.3.0 header is static)', () => {
+  const rule = cssBlock("[data-slot='conversation.header'] > header")
+  assert.match(rule, /position:\s*relative/)
+})
+
 test('right sidebar (dockkit) is a glass island with the shared shell radius', () => {
   const panel = cssBlock('[data-sidebar-right-panel]')
   assert.match(panel, /background:\s*transparent/)
