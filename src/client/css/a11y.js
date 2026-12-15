@@ -47,7 +47,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
 @media (forced-colors: active) {
   [data-dsh-liquid-glass-wallpaper] { display: none; }
   body[data-dsh-liquid-glass] [data-slot='sidebar'] > :first-child::before,
-  body[data-dsh-liquid-glass] [data-sidebar-right-panel]::before,
+  body[data-dsh-liquid-glass] [data-sidebar-right-panel][data-sidebar-right-open]::before,
   body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='active']::before,
   body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='hero']::before,
   body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::before,

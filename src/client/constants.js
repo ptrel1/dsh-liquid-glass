@@ -66,7 +66,7 @@
     // [data-composer-seat] / [data-composer-card]                  seat + InputBar card
     // [data-slot="conversation.composer.dock"] > :first-child      StatsLine
     // [data-composer-overlay]                                      trajectory view overlay
-    // [data-sidebar-right-panel]::before                           right sidebar island
+    // [data-sidebar-right-panel][data-sidebar-right-open]::before    right sidebar island (open only)
     // [data-time-hover-root] > :last-child:has(button)             shared action row
 
     var BACKGROUNDS = [

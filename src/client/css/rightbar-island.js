@@ -20,8 +20,11 @@ body[data-dsh-liquid-glass] [data-sidebar-right-panel] {
 }
 
 /* 与左栏 sidebar-island 对称：左侧 4px split、右侧 8px gutter、上下 6/8px。
-   这样右栏不再是贴边直角板，而是浮在壁纸上的玻璃岛。 */
-body[data-dsh-liquid-glass] [data-sidebar-right-panel]::before {
+   这样右栏不再是贴边直角板，而是浮在壁纸上的玻璃岛。
+   必须带 [data-sidebar-right-open]：右栏关闭时官方只是 aria-hidden +
+   pointer-events:none，面板仍以 864px 宽绝对定位留在 DOM 里（x=1056），
+   不加判断会在关闭状态下盖住会话并把它糊掉。 */
+body[data-dsh-liquid-glass] [data-sidebar-right-panel][data-sidebar-right-open]::before {
   content: '';
   position: absolute;
   top: var(--lg-title-top);
@@ -51,7 +54,7 @@ body[data-dsh-liquid-glass] [data-sidebar-right-panel] [data-sidebar-right-guide
 
 /* 移动端 GPU 降级：与侧栏/正文一致，仅保留原生 blur()。 */
 @media (max-width: 800px) {
-  body[data-dsh-liquid-glass] [data-sidebar-right-panel]::before {
+  body[data-dsh-liquid-glass] [data-sidebar-right-panel][data-sidebar-right-open]::before {
     -webkit-backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
     backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
   }

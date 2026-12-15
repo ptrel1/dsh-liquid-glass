@@ -35,7 +35,7 @@ test('source has no dangerous runtime mechanisms', () => {
 test('CSS uses official slot anchors and drops the broken surface selectors', () => {
   assert.match(clientSource, /\[data-slot='sidebar'\] > :first-child/)
   // 0.3.0 新增右侧栏（dockkit）玻璃岛：与左栏同一套 shell 圆角/材质
-  assert.match(clientSource, /\[data-sidebar-right-panel\]::before/)
+  assert.match(clientSource, /\[data-sidebar-right-panel\]\[data-sidebar-right-open\]::before/)
   assert.match(clientSource, /\[data-rightbar-col\]/)
   assert.match(clientSource, /\[data-dockkit-pane\]/)
   assert.match(clientSource, /\[data-slot='main.conversation'\] > \[data-phase='active'\]::before/)
@@ -86,12 +86,14 @@ test('right sidebar (dockkit) is a glass island with the shared shell radius', (
   assert.match(panel, /background:\s*transparent/)
   // 不能覆写官方 absolute 定位，否则面板高度塌成内容高度（岛只画一半）
   assert.doesNotMatch(panel, /position:\s*/)
-  const plate = cssBlock('[data-sidebar-right-panel]::before')
+  const plate = cssBlock('[data-sidebar-right-panel][data-sidebar-right-open]::before')
   assert.match(plate, /border-radius:\s*var\(--lg-radius-shell\)/)
   assert.match(plate, /backdrop-filter:\s*blur\(var\(--lg-blur-shell\)\)/)
   assert.match(plate, /left:\s*var\(--lg-island-split\)/)
   assert.match(plate, /right:\s*var\(--lg-pane-gutter\)/)
   assert.match(plate, /top:\s*var\(--lg-title-top\)/)
+  // 玻璃岛必须只在右栏打开时渲染（关闭时面板仍在 DOM 里）
+  assert.doesNotMatch(clientSource, /\[data-sidebar-right-panel\]::before/)
   // 内层 dockkit 容器必须透明，否则玻璃岛被底色盖住
   assert.match(clientSource, /\[data-sidebar-right-panel\] \[data-dockkit-pane\]/)
 })
@@ -130,6 +132,7 @@ test('official DSH 0.3.0 Chat fixture matches the surface selectors', async () =
   assert.equal(select(root, '[data-conversation-scroll] [data-chat-flow]').length, 1)
   assert.equal(select(root, '[data-rightbar-col]').length, 1)
   assert.equal(select(root, '[data-sidebar-right-panel]').length, 1)
+  assert.equal(select(root, '[data-sidebar-right-panel][data-sidebar-right-open]').length, 1)
   assert.equal(select(root, '[data-dockkit-pane]').length, 1)
   assert.equal(select(root, '[data-dockkit-pane-body]').length, 1)
   assert.equal(select(root, '[data-dockkit-strip]').length, 1)
