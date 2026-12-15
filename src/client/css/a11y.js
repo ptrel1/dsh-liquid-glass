@@ -47,11 +47,12 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
 @media (forced-colors: active) {
   [data-dsh-liquid-glass-wallpaper] { display: none; }
   body[data-dsh-liquid-glass] [data-slot='sidebar'] > :first-child::before,
-  body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='active']::before,
-  body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='hero']::before,
-  body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header::before,
-  body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='active']::after,
-  body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='hero']::after,
+  body[data-dsh-liquid-glass] [data-sidebar-right-panel]::before,
+  body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='active']::before,
+  body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='hero']::before,
+  body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::before,
+  body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='active']::after,
+  body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='hero']::after,
   body[data-dsh-liquid-glass] [data-composer-card]::before,
   body[data-dsh-liquid-glass] [role='menu'],
   body[data-dsh-liquid-glass] [role='listbox'] {
@@ -62,7 +63,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
     forced-color-adjust: auto;
     border: 1px solid CanvasText;
   }
-  body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='active']::after {
+  body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='active']::after {
     background: transparent;
   }
 }

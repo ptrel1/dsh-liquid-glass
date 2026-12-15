@@ -10,9 +10,10 @@
     function measureIslandShapes() {
       if (typeof document === 'undefined') return null
       var sideHost = document.querySelector("[data-slot='sidebar'] > :first-child")
-      var titleHost = document.querySelector("[data-slot='conversation.session.header'] > header")
-      var paneHost = document.querySelector("[data-slot='conversation'] > [data-phase='active']")
-        || document.querySelector("[data-slot='conversation'] > [data-phase]")
+      // 0.3.0：conversation → main.conversation；header → conversation.header
+      var titleHost = document.querySelector("[data-slot='conversation.header'] > header")
+      var paneHost = document.querySelector("[data-slot='main.conversation'] > [data-phase='active']")
+        || document.querySelector("[data-slot='main.conversation'] > [data-phase]")
       if (sideHost === null || titleHost === null || paneHost === null) return null
       var gutter = 8
       var split = 4

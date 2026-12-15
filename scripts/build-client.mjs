@@ -14,6 +14,7 @@ export const CLIENT_LAYERS = [
   'constants.js',
   'css/tokens.js',
   'css/sidebar-island.js',
+  'css/rightbar-island.js',
   'css/conversation-pane.js',
   'css/conversation-title.js',
   'css/conversation-scroll.js',

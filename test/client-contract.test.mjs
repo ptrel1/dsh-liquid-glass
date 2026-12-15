@@ -34,11 +34,15 @@ test('source has no dangerous runtime mechanisms', () => {
 
 test('CSS uses official slot anchors and drops the broken surface selectors', () => {
   assert.match(clientSource, /\[data-slot='sidebar'\] > :first-child/)
-  assert.match(clientSource, /\[data-slot='conversation'\] > \[data-phase='active'\]::before/)
-  assert.match(clientSource, /\[data-slot='conversation'\] > \[data-phase='settling'\]::before/)
+  // 0.3.0 新增右侧栏（dockkit）玻璃岛：与左栏同一套 shell 圆角/材质
+  assert.match(clientSource, /\[data-sidebar-right-panel\]::before/)
+  assert.match(clientSource, /\[data-rightbar-col\]/)
+  assert.match(clientSource, /\[data-dockkit-pane\]/)
+  assert.match(clientSource, /\[data-slot='main.conversation'\] > \[data-phase='active'\]::before/)
+  assert.match(clientSource, /\[data-slot='main.conversation'\] > \[data-phase='settling'\]::before/)
   assert.doesNotMatch(clientSource, /\[data-variant='think'\],/)
-  assert.match(clientSource, /\[data-slot='conversation'\] > \[data-phase\]/)
-  assert.match(clientSource, /\[data-slot='conversation\.session\.header'\] > header/)
+  assert.match(clientSource, /\[data-slot='main.conversation'\] > \[data-phase\]/)
+  assert.match(clientSource, /\[data-slot='conversation\.header'\] > header/)
   assert.match(clientSource, /\[data-slot='conversation\.session\.header\.utilities'\] > \*/)
   assert.match(clientSource, /\[data-slot='conversation\.session'\] > :first-child/)
   assert.match(clientSource, /\[data-conversation-scroll\] \[data-chat-flow\]/)
@@ -67,9 +71,22 @@ test('CSS blacklist: scroll owner and composer seat keep official geometry', () 
   assert.doesNotMatch(seat, /sticky/)
   assert.doesNotMatch(seat, /bottom/)
   assert.doesNotMatch(seat, /z-index/)
-  const mask = cssBlock("[data-slot='conversation'] > [data-phase='active'] [data-composer-seat]::before")
+  const mask = cssBlock("[data-slot='main.conversation'] > [data-phase='active'] [data-composer-seat]::before")
   assert.equal(mask, '')
   assert.doesNotMatch(clientSource, /--lg-composer-mask/)
+})
+
+test('right sidebar (dockkit) is a glass island with the shared shell radius', () => {
+  const panel = cssBlock('[data-sidebar-right-panel]')
+  assert.match(panel, /background:\s*transparent/)
+  const plate = cssBlock('[data-sidebar-right-panel]::before')
+  assert.match(plate, /border-radius:\s*var\(--lg-radius-shell\)/)
+  assert.match(plate, /backdrop-filter:\s*blur\(var\(--lg-blur-shell\)\)/)
+  assert.match(plate, /left:\s*var\(--lg-island-split\)/)
+  assert.match(plate, /right:\s*var\(--lg-pane-gutter\)/)
+  assert.match(plate, /top:\s*var\(--lg-title-top\)/)
+  // 内层 dockkit 容器必须透明，否则玻璃岛被底色盖住
+  assert.match(clientSource, /\[data-sidebar-right-panel\] \[data-dockkit-pane\]/)
 })
 
 test('message action rows are not glass islands and do not clip tooltips', () => {
@@ -81,15 +98,15 @@ test('message action rows are not glass islands and do not clip tooltips', () =>
   assert.match(openFlow, /clip-path:\s*none/)
 })
 
-test('official 47f943859b Chat fixture matches the surface selectors', async () => {
-  const root = await loadFixture('dsh-47f943859b.html')
+test('official DSH 0.3.0 Chat fixture matches the surface selectors', async () => {
+  const root = await loadFixture('dsh-0.3.0.html')
   const expandedSidebar = select(root, '[data-slot="sidebar"] > :first-child')
   assert.ok(expandedSidebar.length >= 2, 'expanded and collapsed fixtures both expose SidebarRoot')
   const collapsed = select(root, '[data-sidebar-collapsed] [data-slot="sidebar"] > :first-child')
   assert.equal(collapsed.length, 1)
-  const header = select(root, '[data-slot="conversation.session.header"] > header')
+  const header = select(root, '[data-slot="conversation.header"] > header')
   assert.equal(header.length, 1)
-  const phaseRoots = select(root, '[data-slot="conversation"] > [data-phase]')
+  const phaseRoots = select(root, '[data-slot="main.conversation"] > [data-phase]')
   assert.equal(phaseRoots.length, 1)
   const textareas = select(root, 'textarea[data-phase]')
   assert.equal(textareas.length, 1)
@@ -98,25 +115,31 @@ test('official 47f943859b Chat fixture matches the surface selectors', async () 
   assert.equal(select(root, '[data-composer-card]').length, 1)
   assert.equal(select(root, '[data-composer-seat]').length, 1)
   assert.equal(select(root, '[data-slot="conversation.composer.dock"] > :first-child').length, 1)
-  assert.equal(select(root, '[data-slot="conversation.session.header"] > header > :first-child').length, 1)
+  assert.equal(select(root, '[data-slot="conversation.header"] > header > :first-child').length, 1)
   assert.equal(select(root, '[data-slot="conversation.session.header.utilities"] > *').length, 1)
   assert.equal(select(root, '[data-time-hover-root][data-turn-tail] > :last-child:has(> button)').length, 1)
   assert.equal(select(root, '[data-time-hover-root]:not([data-turn-tail]) > :last-child:has(> button)').length, 1)
   assert.equal(select(root, '[data-conversation-scroll]').length, 1)
   assert.equal(select(root, '[data-conversation-scroll] [data-chat-flow]').length, 1)
+  assert.equal(select(root, '[data-rightbar-col]').length, 1)
+  assert.equal(select(root, '[data-sidebar-right-panel]').length, 1)
+  assert.equal(select(root, '[data-dockkit-pane]').length, 1)
+  assert.equal(select(root, '[data-dockkit-pane-body]').length, 1)
+  assert.equal(select(root, '[data-dockkit-strip]').length, 1)
+  assert.equal(select(root, '[data-sidebar-right-guide]').length, 1)
   assert.equal(select(root, '[data-slot="sidebar.workspaces"] > :first-child > :first-child button').length, 6)
 })
 
 test('Trajectory fixture is a separate view frame, not Chat sizing', async () => {
-  const root = await loadFixture('dsh-47f943859b-trajectory.html')
+  const root = await loadFixture('dsh-0.3.0-trajectory.html')
   const view = select(root, '[data-slot="conversation.session"] > :first-child')
   assert.equal(view.length, 1)
-  assert.equal(select(view[0], '[data-conversation-composer-overlay]').length, 1)
-  assert.match(clientSource, /:has\(\[data-conversation-composer-overlay\]\)/)
+  assert.equal(select(view[0], '[data-composer-overlay]').length, 1)
+  assert.match(clientSource, /:has\(\[data-composer-overlay\]\)/)
 })
 
 test('settings trigger selector hits one button and never the overlay', async () => {
-  const root = await loadFixture('dsh-47f943859b-settings-open.html')
+  const root = await loadFixture('dsh-0.3.0-settings-open.html')
   assert.equal(select(root, '[data-slot="sidebar.settings"] > button[aria-haspopup="dialog"]').length, 1)
   const overlay = select(root, '[data-slot="sidebar.settings"] > [role="presentation"]')
   assert.equal(overlay.length, 1)
@@ -177,9 +200,9 @@ test('session HoverCard portal uses glass material and theme text', () => {
 test('structure ancestors that can host fixed overlays do not create containing blocks', () => {
   const ancestors = [
     "[data-slot='sidebar'] > :first-child",
-    "[data-slot='conversation'] > [data-phase]",
-    "[data-slot='conversation.session'] > :first-child:not(:has([data-conversation-composer-overlay]))",
-    "[data-slot='conversation.session'] > :first-child:has([data-conversation-composer-overlay])",
+    "[data-slot='main.conversation'] > [data-phase]",
+    "[data-slot='conversation.session'] > :first-child:not(:has([data-composer-overlay]))",
+    "[data-slot='conversation.session'] > :first-child:has([data-composer-overlay])",
     "[data-composer-seat]",
     "[data-slot='sidebar.settings'] > [role='presentation']",
   ]
@@ -284,10 +307,10 @@ test('structure hosts do not carry filter or backdrop-filter on the node itself'
     "[data-dsh-liquid-glass-wallpaper]",
     "body[data-dsh-liquid-glass]",
     "[data-slot='sidebar'] > :first-child",
-    "[data-slot='conversation'] > [data-phase]",
+    "[data-slot='main.conversation'] > [data-phase]",
     "[data-conversation-scroll]",
-    "[data-slot='conversation.session'] > :first-child:not(:has([data-conversation-composer-overlay]))",
-    "[data-slot='conversation.session'] > :first-child:has([data-conversation-composer-overlay])",
+    "[data-slot='conversation.session'] > :first-child:not(:has([data-composer-overlay]))",
+    "[data-slot='conversation.session'] > :first-child:has([data-composer-overlay])",
     "[data-composer-seat]",
   ]
   for (const selector of hosts) {
@@ -301,7 +324,7 @@ test('structure hosts do not carry filter or backdrop-filter on the node itself'
   assert.match(scroller, /clip-path:\s*inset\(var\(--lg-pane-gutter\) 0 0 0 round var\(--lg-radius-shell\)\)/)
   assert.doesNotMatch(scroller, /overflow/)
   assert.doesNotMatch(scroller, /scrollbar-gutter/)
-  const heroScroll = cssBlock("[data-slot='conversation'] > [data-phase='hero'] [data-conversation-scroll]")
+  const heroScroll = cssBlock("[data-slot='main.conversation'] > [data-phase='hero'] [data-conversation-scroll]")
   assert.match(heroScroll, /clip-path:\s*inset\(0 round var\(--lg-radius-shell\)\)/)
   assert.match(cssBlock('[data-conversation-scroll]:has([role=\'tooltip\'])'), /clip-path:\s*none/)
 })
@@ -309,15 +332,15 @@ test('structure hosts do not carry filter or backdrop-filter on the node itself'
 test('each glass island owns a local ::before material', () => {
   const layers = [
     "[data-slot='sidebar'] > :first-child::before",
-    "[data-slot='conversation.session.header'] > header::before",
-    "[data-slot='conversation'] > [data-phase='active']::before",
-    "[data-slot='conversation'] > [data-phase='hero']::before",
+    "[data-slot='conversation.header'] > header::before",
+    "[data-slot='main.conversation'] > [data-phase='active']::before",
+    "[data-slot='main.conversation'] > [data-phase='hero']::before",
     "[data-composer-card]::before",
   ]
   for (const selector of layers) {
     assert.match(cssBlock(selector), /backdrop-filter/)
   }
-  const pane = cssBlock("[data-slot='conversation'] > [data-phase='active']::before")
+  const pane = cssBlock("[data-slot='main.conversation'] > [data-phase='active']::before")
   assert.match(pane, /--lg-header-height/)
   assert.match(pane, /left:\s*var\(--lg-island-split\)/)
   assert.match(clientSource, /--lg-island-split:\s*4px/)
@@ -325,7 +348,7 @@ test('each glass island owns a local ::before material', () => {
   assert.match(clientSource, /--lg-island-gap:\s*3px/)
   assert.match(clientSource, /--lg-dock-gap:\s*6px/)
   assert.match(pane, /top:\s*calc\(var\(--lg-header-height, 84px\) \+ var\(--lg-island-gap\)\)/)
-  const title = cssBlock("[data-slot='conversation.session.header'] > header::before")
+  const title = cssBlock("[data-slot='conversation.header'] > header::before")
   assert.match(title, /top:\s*var\(--lg-title-top\)/)
   assert.match(title, /left:\s*var\(--lg-island-split\)/)
   assert.match(title, /right:\s*var\(--lg-pane-gutter\)/)
@@ -382,7 +405,7 @@ test('each glass island owns a local ::before material', () => {
   assert.match(pane, /pointer-events:\s*none/)
   assert.match(pane, /border-radius/)
   assert.doesNotMatch(pane, /border:\s*1px/)
-  const rim = cssBlock("[data-slot='conversation'] > [data-phase='active']::after")
+  const rim = cssBlock("[data-slot='main.conversation'] > [data-phase='active']::after")
   assert.match(rim, /--lg-header-height/)
   assert.match(rim, /top:\s*calc\(var\(--lg-header-height, 84px\) \+ var\(--lg-island-gap\)\)/)
   assert.match(rim, /bottom:\s*8px/)
@@ -399,7 +422,7 @@ test('each glass island owns a local ::before material', () => {
     /0\s+\d+px\s+\d+px\s+(?:0\s+)?rgba/,
   )
   assert.match(rim, /pointer-events:\s*none/)
-  const view = cssBlock("[data-slot='conversation.session'] > :first-child:not(:has([data-conversation-composer-overlay]))")
+  const view = cssBlock("[data-slot='conversation.session'] > :first-child:not(:has([data-composer-overlay]))")
   assert.doesNotMatch(view, /border\s*:/)
   assert.doesNotMatch(view, /border-radius/)
   assert.doesNotMatch(view, /box-shadow/)
@@ -444,19 +467,19 @@ test('each glass island owns a local ::before material', () => {
   const seat = cssBlock("[data-composer-seat]")
   assert.match(seat, /background:\s*transparent/)
   assert.doesNotMatch(seat, /--lg-edge-mask/)
-  const heroPane = cssBlock("[data-slot='conversation'] > [data-phase='hero']::before")
+  const heroPane = cssBlock("[data-slot='main.conversation'] > [data-phase='hero']::before")
   assert.match(heroPane, /top:\s*var\(--lg-title-top\)/)
   assert.match(heroPane, /url\(#lg-island-lens-pane\)/)
   assert.doesNotMatch(heroPane, /--lg-header-height/)
-  const heroRim = cssBlock("[data-slot='conversation'] > [data-phase='hero']::after")
+  const heroRim = cssBlock("[data-slot='main.conversation'] > [data-phase='hero']::after")
   assert.match(heroRim, /top:\s*var\(--lg-title-top\)/)
   assert.match(heroRim, /background:\s*transparent/)
-  const trajectoryFloor = cssBlock('[data-conversation-composer-overlay]')
+  const trajectoryFloor = cssBlock('[data-composer-overlay]')
   assert.match(trajectoryFloor, /--dsh-trajectory-bottom-clearance/)
   assert.match(trajectoryFloor, /clip-path:\s*inset\(0 0 var\(--dsh-composer-height/)
-  assert.match(clientSource, /\[data-conversation-composer-overlay\]:has\(\[role='tooltip'\]\)/)
-  assert.match(clientSource, /\[data-conversation-composer-overlay\] table/)
-  assert.match(clientSource, /\[data-conversation-composer-overlay\] section > \*/)
+  assert.match(clientSource, /\[data-composer-overlay\]:has\(\[role='tooltip'\]\)/)
+  assert.match(clientSource, /\[data-composer-overlay\] table/)
+  assert.match(clientSource, /\[data-composer-overlay\] section > \*/)
   assert.doesNotMatch(clientSource, /\[data-tool\],/)
   assert.doesNotMatch(clientSource, /\[data-variant='others'\]/)
 })
@@ -685,7 +708,7 @@ test('switching official appearance swaps ice and deepwater, but leaves none alo
 })
 
 test('collapsing sidebar keeps frozen official width; plugin only paints ::before', async () => {
-  const root = await loadFixture('dsh-47f943859b-sidebar-collapsing.html')
+  const root = await loadFixture('dsh-0.3.0-sidebar-collapsing.html')
   const freezing = select(root, '[data-case="freezing"] [data-slot="sidebar"] > :first-child')
   assert.equal(freezing.length, 1)
   assert.equal(freezing[0].attrs.style, 'width:260px')
@@ -742,8 +765,8 @@ test('MetricsBridge registers on shell.overlay, measures, and rolls back per ins
   const { context, plugin } = loadClient(React, new Map(), {
     ResizeObserver,
     nodes: {
-      "[data-slot='conversation'] > [data-phase]": conversation,
-      "[data-slot='conversation.session.header'] > header": header,
+      "[data-slot='main.conversation'] > [data-phase]": conversation,
+      "[data-slot='conversation.header'] > header": header,
       '[data-conversation-scroll]': scroll,
       '[data-composer-seat]': seat,
       '[data-chat-flow]': column,

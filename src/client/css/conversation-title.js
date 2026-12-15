@@ -1,7 +1,7 @@
     // Layer: Title island, utilities, side-card offset.
     var cssConversationTitle = String.raw`
 /* Header chrome stays transparent. Official header already position:relative. */
-body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header {
+body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header {
   isolation: isolate;
   z-index: 6;
   background: transparent;
@@ -9,7 +9,7 @@ body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header {
   box-shadow: none;
 }
 
-body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header::after {
+body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::after {
   opacity: 0;
   background: transparent;
 }
@@ -17,7 +17,7 @@ body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header::
 /* Title island shares the transcript island's left/right edges and frames
    Session log / header utilities. Stops above the official tab underline so
    that rail sits in the gap and bisects it. */
-body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header::before {
+body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::before {
   content: '';
   position: absolute;
   left: var(--lg-island-split);
@@ -37,7 +37,7 @@ body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header::
   box-shadow: inset 0 1px 0 var(--lg-highlight), inset 0 0 0 1px var(--lg-border);
 }
 
-body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header > * {
+body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header > * {
   position: relative;
   z-index: 1;
 }
@@ -63,7 +63,7 @@ body[data-dsh-liquid-glass][data-dsh-sidebar-collapsed] [data-dsh-better-sidebar
  * 属合成层开销，非布局开销（CDP 实测 LayoutCount≈0 佐证）。
  * 仅 max-width: 800px 生效，桌面端不受影响。 */
 @media (max-width: 800px) {
-  body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header::before {
+  body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::before {
     -webkit-backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
     backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
   }

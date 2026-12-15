@@ -2,6 +2,7 @@
     var css = [
       cssTokens,
       cssSidebarIsland,
+      cssRightbarIsland,
       cssConversationPane,
       cssConversationTitle,
       cssConversationScroll,

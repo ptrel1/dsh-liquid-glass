@@ -69,14 +69,18 @@ window.__ModuleLoader__.load({
     var metricsOwners = new Set()
     var islandLensSyncs = new Set()
 
-    // Stable selectors (DSH 47f943859b). Slot wrappers are display:contents.
+    // Stable selectors (DSH 0.3.0). Slot wrappers are display:contents.
+    // 0.3.0 变更：conversation → main.conversation；header 挂在 conversation.header 下；
+    // 右侧栏（dockkit）是新增 surface：[data-sidebar-right-panel] / [data-dockkit-*]。
     // [data-slot="sidebar"] > :first-child                         SidebarRoot
-    // [data-slot="conversation"] > [data-phase]                    ConversationRoot
-    // [data-slot="conversation.session.header"] > header           ConversationSession header
+    // [data-slot="main.conversation"] > [data-phase]               ConversationRoot
+    // [data-slot="conversation.header"] > header                   Conversation header
     // [data-slot="conversation.session.header.utilities"] > *      Session log cluster
     // [data-slot="conversation.session"] > :first-child            viewArea
     // [data-composer-seat] / [data-composer-card]                  seat + InputBar card
     // [data-slot="conversation.composer.dock"] > :first-child      StatsLine
+    // [data-composer-overlay]                                      trajectory view overlay
+    // [data-sidebar-right-panel]::before                           right sidebar island
     // [data-time-hover-root] > :last-child:has(button)             shared action row
 
     var BACKGROUNDS = [
@@ -241,6 +245,63 @@ body[data-dsh-liquid-glass] [data-sidebar-collapsed] [data-slot='sidebar'] > :fi
 }
 `
 
+    // Layer: Right sidebar (dockkit) glass island — added for DSH 0.3.0.
+    // 0.3.0 新增右侧栏（dockkit）：默认是贴边方形面板；这里按左栏/正文同一套
+    // 「玻璃岛」语言包一层（28px shell 圆角 + gutter 内缩 + 模糊），
+    // 让三栏（左/中/右）使用同一套圆角与材质语言。
+    var cssRightbarIsland = String.raw`
+/* Right sidebar column. Keep official layout; only paint the glass plate. */
+body[data-dsh-liquid-glass] [data-rightbar-col] {
+  background: transparent;
+  position: relative;
+  z-index: 3;
+}
+
+body[data-dsh-liquid-glass] [data-sidebar-right-panel] {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+
+/* 与左栏 sidebar-island 对称：左侧 4px split、右侧 8px gutter、上下 6/8px。
+   这样右栏不再是贴边直角板，而是浮在壁纸上的玻璃岛。 */
+body[data-dsh-liquid-glass] [data-sidebar-right-panel]::before {
+  content: '';
+  position: absolute;
+  top: var(--lg-title-top);
+  left: var(--lg-island-split);
+  right: var(--lg-pane-gutter);
+  bottom: var(--lg-pane-gutter);
+  z-index: -1;
+  pointer-events: none;
+  background: var(--lg-shell-bg);
+  background-clip: padding-box;
+  overflow: hidden;
+  clip-path: inset(0 round var(--lg-radius-shell));
+  -webkit-backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
+  backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
+  border-radius: var(--lg-radius-shell);
+  box-shadow: inset 0 1px 0 var(--lg-highlight), inset 0 0 0 1px var(--lg-border);
+}
+
+/* Dockkit / 右栏内容层保持透明，让玻璃岛透上来（卡片/按钮保留自身圆角）。 */
+body[data-dsh-liquid-glass] [data-sidebar-right-panel] [data-dockkit-pane],
+body[data-dsh-liquid-glass] [data-sidebar-right-panel] [data-dockkit-pane-body],
+body[data-dsh-liquid-glass] [data-sidebar-right-panel] [data-dockkit-strip],
+body[data-dsh-liquid-glass] [data-sidebar-right-panel] [data-sidebar-right-tab],
+body[data-dsh-liquid-glass] [data-sidebar-right-panel] [data-sidebar-right-guide] {
+  background: transparent;
+}
+
+/* 移动端 GPU 降级：与侧栏/正文一致，仅保留原生 blur()。 */
+@media (max-width: 800px) {
+  body[data-dsh-liquid-glass] [data-sidebar-right-panel]::before {
+    -webkit-backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
+    backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
+  }
+}
+`
+
     // Layer: Conversation / hero island plates and rims.
     var cssConversationPane = String.raw`
 /* ConversationRoot — official ui-conversation/ConversationRoot.tsx.
@@ -248,14 +309,14 @@ body[data-dsh-liquid-glass] [data-sidebar-collapsed] [data-slot='sidebar'] > :fi
    scroll viewport: from just below the tab rail to the bottom of ConversationRoot.
    This keeps every scrolling pixel inside one stable island without clipping
    descendants or painting an opaque patch behind the sticky composer. */
-body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase] {
+body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase] {
   position: relative;
   isolation: isolate;
   background: transparent;
 }
 
-body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='active']::before,
-body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='settling']::before {
+body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='active']::before,
+body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='settling']::before {
   content: '';
   position: absolute;
   left: var(--lg-island-split);
@@ -276,7 +337,7 @@ body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='settling']
 
 /* Blank New Session hides the header, so the pane island starts where the
    title island would — one full column of glass behind the hero stack. */
-body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='hero']::before {
+body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='hero']::before {
   content: '';
   position: absolute;
   left: var(--lg-island-split);
@@ -297,8 +358,8 @@ body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='hero']::be
 
 /* Fixed pane rim. Header/composer retain official z 6 / 7;
    data-conversation-scroll remains the sole scroll owner. */
-body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='active']::after,
-body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='settling']::after {
+body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='active']::after,
+body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='settling']::after {
   content: '';
   position: absolute;
   left: var(--lg-island-split);
@@ -313,7 +374,7 @@ body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='settling']
   box-shadow: inset 0 0 0 1px var(--lg-border);
 }
 
-body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='hero']::after {
+body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='hero']::after {
   content: '';
   position: absolute;
   left: var(--lg-island-split);
@@ -335,8 +396,8 @@ body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='hero']::af
  * 属合成层开销，非布局开销（CDP 实测 LayoutCount≈0 佐证）。
  * 仅 max-width: 800px 生效，桌面端不受影响。 */
 @media (max-width: 800px) {
-  body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='active']::before,
-  body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='settling']::before {
+  body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='active']::before,
+  body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='settling']::before {
     -webkit-backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
     backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
   }
@@ -346,7 +407,7 @@ body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='hero']::af
     // Layer: Title island, utilities, side-card offset.
     var cssConversationTitle = String.raw`
 /* Header chrome stays transparent. Official header already position:relative. */
-body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header {
+body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header {
   isolation: isolate;
   z-index: 6;
   background: transparent;
@@ -354,7 +415,7 @@ body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header {
   box-shadow: none;
 }
 
-body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header::after {
+body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::after {
   opacity: 0;
   background: transparent;
 }
@@ -362,7 +423,7 @@ body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header::
 /* Title island shares the transcript island's left/right edges and frames
    Session log / header utilities. Stops above the official tab underline so
    that rail sits in the gap and bisects it. */
-body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header::before {
+body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::before {
   content: '';
   position: absolute;
   left: var(--lg-island-split);
@@ -382,7 +443,7 @@ body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header::
   box-shadow: inset 0 1px 0 var(--lg-highlight), inset 0 0 0 1px var(--lg-border);
 }
 
-body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header > * {
+body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header > * {
   position: relative;
   z-index: 1;
 }
@@ -408,7 +469,7 @@ body[data-dsh-liquid-glass][data-dsh-sidebar-collapsed] [data-dsh-better-sidebar
  * 属合成层开销，非布局开销（CDP 实测 LayoutCount≈0 佐证）。
  * 仅 max-width: 800px 生效，桌面端不受影响。 */
 @media (max-width: 800px) {
-  body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header::before {
+  body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::before {
     -webkit-backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
     backdrop-filter: blur(var(--lg-blur-shell)) saturate(var(--lg-lens-saturate));
   }
@@ -428,7 +489,7 @@ body[data-dsh-liquid-glass] [data-conversation-scroll] {
   clip-path: inset(var(--lg-pane-gutter) 0 0 0 round var(--lg-radius-shell));
 }
 
-body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='hero'] [data-conversation-scroll] {
+body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='hero'] [data-conversation-scroll] {
   clip-path: inset(0 round var(--lg-radius-shell));
 }
 
@@ -437,7 +498,7 @@ body[data-dsh-liquid-glass] [data-conversation-scroll]:has([role='tooltip']) {
 }
 
 /* viewArea — content inset only. Shell lives on ConversationRoot::before. */
-body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:not(:has([data-conversation-composer-overlay])) {
+body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:not(:has([data-composer-overlay])) {
   padding: 20px 16px 8px;
 }
 
@@ -467,13 +528,13 @@ body[data-dsh-liquid-glass] [data-conversation-scroll] [data-chat-flow] {
 /* 20261022：内容列已不再应用 clip-path，此处原本用于在 tooltip 打开时
    释放裁剪的规则已无必要，保留说明以免后人误加回来。 */
 
-body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:has([data-conversation-composer-overlay]) {
+body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:has([data-composer-overlay]) {
   padding: 12px 24px;
 }
 
 @media (max-width: 800px) {
-  body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:not(:has([data-conversation-composer-overlay])),
-  body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:has([data-conversation-composer-overlay]) {
+  body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:not(:has([data-composer-overlay])),
+  body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:has([data-composer-overlay]) {
     padding-inline: 16px;
   }
 }
@@ -488,29 +549,29 @@ body[data-dsh-liquid-glass] [data-composer-seat] {
 
 /* Same inner gap as Chat: last ledger pixels stop pane-gutter above the
    input island. Official --dsh-composer-height is published on the scroller. */
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] {
+body[data-dsh-liquid-glass] [data-composer-overlay] {
   --dsh-trajectory-bottom-clearance: var(--dsh-composer-height, 152px);
   clip-path: inset(0 0 var(--dsh-composer-height, 152px) 0);
 }
 
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay]:has([role='tooltip']) {
+body[data-dsh-liquid-glass] [data-composer-overlay]:has([role='tooltip']) {
   clip-path: none;
 }
 
 /* Official trajectory paints --dsw-alias-bg-layer-1 on the host, toolbar,
    split, and the table itself. Clear those floors; row hover/chips stay. */
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay],
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] > *,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] > :last-child,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] > :last-child > *,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] section,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] section > *,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] table,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] thead,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] tbody,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] tr,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] th,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] td {
+body[data-dsh-liquid-glass] [data-composer-overlay],
+body[data-dsh-liquid-glass] [data-composer-overlay] > *,
+body[data-dsh-liquid-glass] [data-composer-overlay] > :last-child,
+body[data-dsh-liquid-glass] [data-composer-overlay] > :last-child > *,
+body[data-dsh-liquid-glass] [data-composer-overlay] section,
+body[data-dsh-liquid-glass] [data-composer-overlay] section > *,
+body[data-dsh-liquid-glass] [data-composer-overlay] table,
+body[data-dsh-liquid-glass] [data-composer-overlay] thead,
+body[data-dsh-liquid-glass] [data-composer-overlay] tbody,
+body[data-dsh-liquid-glass] [data-composer-overlay] tr,
+body[data-dsh-liquid-glass] [data-composer-overlay] th,
+body[data-dsh-liquid-glass] [data-composer-overlay] td {
   background-color: transparent;
 }
 `
@@ -681,7 +742,7 @@ body[data-dsh-liquid-glass] [data-slot='conversation.composer.dock'] > :first-ch
 
 /* Markdown inline code in the transcript only — settings cards keep
    official chips (e.g. the agent-preset id). */
-body[data-dsh-liquid-glass] [data-slot='conversation'] :not(pre) > code {
+body[data-dsh-liquid-glass] [data-slot='main.conversation'] :not(pre) > code {
   background: var(--lg-control-bg);
   color: var(--lg-text-primary);
   border: 1px solid var(--lg-border);
@@ -840,11 +901,12 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
 @media (forced-colors: active) {
   [data-dsh-liquid-glass-wallpaper] { display: none; }
   body[data-dsh-liquid-glass] [data-slot='sidebar'] > :first-child::before,
-  body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='active']::before,
-  body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='hero']::before,
-  body[data-dsh-liquid-glass] [data-slot='conversation.session.header'] > header::before,
-  body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='active']::after,
-  body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='hero']::after,
+  body[data-dsh-liquid-glass] [data-sidebar-right-panel]::before,
+  body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='active']::before,
+  body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='hero']::before,
+  body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::before,
+  body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='active']::after,
+  body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='hero']::after,
   body[data-dsh-liquid-glass] [data-composer-card]::before,
   body[data-dsh-liquid-glass] [role='menu'],
   body[data-dsh-liquid-glass] [role='listbox'] {
@@ -855,7 +917,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
     forced-color-adjust: auto;
     border: 1px solid CanvasText;
   }
-  body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='active']::after {
+  body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='active']::after {
     background: transparent;
   }
 }
@@ -865,6 +927,7 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
     var css = [
       cssTokens,
       cssSidebarIsland,
+      cssRightbarIsland,
       cssConversationPane,
       cssConversationTitle,
       cssConversationScroll,
@@ -2143,9 +2206,10 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
     function measureIslandShapes() {
       if (typeof document === 'undefined') return null
       var sideHost = document.querySelector("[data-slot='sidebar'] > :first-child")
-      var titleHost = document.querySelector("[data-slot='conversation.session.header'] > header")
-      var paneHost = document.querySelector("[data-slot='conversation'] > [data-phase='active']")
-        || document.querySelector("[data-slot='conversation'] > [data-phase]")
+      // 0.3.0：conversation → main.conversation；header → conversation.header
+      var titleHost = document.querySelector("[data-slot='conversation.header'] > header")
+      var paneHost = document.querySelector("[data-slot='main.conversation'] > [data-phase='active']")
+        || document.querySelector("[data-slot='main.conversation'] > [data-phase]")
       if (sideHost === null || titleHost === null || paneHost === null) return null
       var gutter = 8
       var split = 4
@@ -3329,8 +3393,8 @@ body[data-dsh-liquid-glass] [role='dialog'] button:disabled {
 
         function resolveNodes() {
           var next = {
-            root: document.querySelector("[data-slot='conversation'] > [data-phase]"),
-            header: document.querySelector("[data-slot='conversation.session.header'] > header"),
+            root: document.querySelector("[data-slot='main.conversation'] > [data-phase]"),
+            header: document.querySelector("[data-slot='conversation.header'] > header"),
             scroll: document.querySelector('[data-conversation-scroll]'),
             seat: document.querySelector('[data-composer-seat]'),
             column: document.querySelector('[data-chat-flow]'),

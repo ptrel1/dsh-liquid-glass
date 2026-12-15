@@ -55,14 +55,18 @@
     var metricsOwners = new Set()
     var islandLensSyncs = new Set()
 
-    // Stable selectors (DSH 47f943859b). Slot wrappers are display:contents.
+    // Stable selectors (DSH 0.3.0). Slot wrappers are display:contents.
+    // 0.3.0 变更：conversation → main.conversation；header 挂在 conversation.header 下；
+    // 右侧栏（dockkit）是新增 surface：[data-sidebar-right-panel] / [data-dockkit-*]。
     // [data-slot="sidebar"] > :first-child                         SidebarRoot
-    // [data-slot="conversation"] > [data-phase]                    ConversationRoot
-    // [data-slot="conversation.session.header"] > header           ConversationSession header
+    // [data-slot="main.conversation"] > [data-phase]               ConversationRoot
+    // [data-slot="conversation.header"] > header                   Conversation header
     // [data-slot="conversation.session.header.utilities"] > *      Session log cluster
     // [data-slot="conversation.session"] > :first-child            viewArea
     // [data-composer-seat] / [data-composer-card]                  seat + InputBar card
     // [data-slot="conversation.composer.dock"] > :first-child      StatsLine
+    // [data-composer-overlay]                                      trajectory view overlay
+    // [data-sidebar-right-panel]::before                           right sidebar island
     // [data-time-hover-root] > :last-child:has(button)             shared action row
 
     var BACKGROUNDS = [

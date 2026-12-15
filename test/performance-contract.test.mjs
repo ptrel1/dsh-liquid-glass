@@ -45,13 +45,13 @@ function sessionNodes(stats, overrides = {}) {
     getAttribute(name) { return name === 'data-phase' ? 'active' : null },
   }
   return Object.assign({
-    "[data-slot='conversation'] > [data-phase]": conversation,
-    "[data-slot='conversation.session.header'] > header": header,
+    "[data-slot='main.conversation'] > [data-phase]": conversation,
+    "[data-slot='conversation.header'] > header": header,
     '[data-conversation-scroll]': scroll,
     '[data-composer-seat]': seat,
     '[data-chat-flow]': column,
     "[data-slot='sidebar'] > :first-child": sidebar,
-    "[data-slot='conversation'] > [data-phase='active']": pane,
+    "[data-slot='main.conversation'] > [data-phase='active']": pane,
     conversation,
     header,
     scroll,
@@ -163,7 +163,7 @@ test('MetricsBridge binds when session nodes appear later', () => {
   const stats = timers.stats
   const nodes = {}
   const { context } = mountMetrics({ timers, nodes })
-  assert.equal(nodes["[data-slot='conversation'] > [data-phase]"], undefined)
+  assert.equal(nodes["[data-slot='main.conversation'] > [data-phase]"], undefined)
   timers.advance(5000)
   Object.assign(nodes, sessionNodes(stats))
   timers.advance(2000)
@@ -326,7 +326,7 @@ test('hero phase does not poll missing chat nodes', () => {
   }
   mountMetrics({
     timers,
-    nodes: { "[data-slot='conversation'] > [data-phase]": root },
+    nodes: { "[data-slot='main.conversation'] > [data-phase]": root },
   })
   const pending = timers.pendingTimeouts()
   timers.advance(6000)
@@ -485,7 +485,7 @@ test('replacing root and column clears old CSS variables', () => {
     removeEventListener() {},
   }
   const nextColumn = createRectNode({ top: -50, bottom: 850, height: 900, width: 720 }, timers.stats)
-  nodes["[data-slot='conversation'] > [data-phase]"] = nextRoot
+  nodes["[data-slot='main.conversation'] > [data-phase]"] = nextRoot
   nodes['[data-chat-flow]'] = nextColumn
   context.document.dispatch('click')
   timers.advance(50)
@@ -534,7 +534,7 @@ test('hero to active starts recovery only after the phase change', () => {
     addEventListener() {},
     removeEventListener() {},
   }
-  const nodes = { "[data-slot='conversation'] > [data-phase]": root }
+  const nodes = { "[data-slot='main.conversation'] > [data-phase]": root }
   const { context } = mountMetrics({ timers, nodes })
   const before = timers.pendingTimeouts()
   timers.advance(4000)
@@ -543,7 +543,7 @@ test('hero to active starts recovery only after the phase change', () => {
   context.document.dispatch('click')
   assert.ok(timers.pendingTimeouts() > 0)
   Object.assign(nodes, sessionNodes(timers.stats))
-  nodes["[data-slot='conversation'] > [data-phase]"] = root
+  nodes["[data-slot='main.conversation'] > [data-phase]"] = root
   timers.advance(1000)
   timers.flushRaf()
   assert.equal(typeof nodes.scroll.listeners.get('scroll'), 'function')

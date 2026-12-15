@@ -89,8 +89,8 @@
 
         function resolveNodes() {
           var next = {
-            root: document.querySelector("[data-slot='conversation'] > [data-phase]"),
-            header: document.querySelector("[data-slot='conversation.session.header'] > header"),
+            root: document.querySelector("[data-slot='main.conversation'] > [data-phase]"),
+            header: document.querySelector("[data-slot='conversation.header'] > header"),
             scroll: document.querySelector('[data-conversation-scroll]'),
             seat: document.querySelector('[data-composer-seat]'),
             column: document.querySelector('[data-chat-flow]'),

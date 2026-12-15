@@ -11,7 +11,7 @@ body[data-dsh-liquid-glass] [data-conversation-scroll] {
   clip-path: inset(var(--lg-pane-gutter) 0 0 0 round var(--lg-radius-shell));
 }
 
-body[data-dsh-liquid-glass] [data-slot='conversation'] > [data-phase='hero'] [data-conversation-scroll] {
+body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='hero'] [data-conversation-scroll] {
   clip-path: inset(0 round var(--lg-radius-shell));
 }
 
@@ -20,7 +20,7 @@ body[data-dsh-liquid-glass] [data-conversation-scroll]:has([role='tooltip']) {
 }
 
 /* viewArea — content inset only. Shell lives on ConversationRoot::before. */
-body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:not(:has([data-conversation-composer-overlay])) {
+body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:not(:has([data-composer-overlay])) {
   padding: 20px 16px 8px;
 }
 
@@ -50,13 +50,13 @@ body[data-dsh-liquid-glass] [data-conversation-scroll] [data-chat-flow] {
 /* 20261022：内容列已不再应用 clip-path，此处原本用于在 tooltip 打开时
    释放裁剪的规则已无必要，保留说明以免后人误加回来。 */
 
-body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:has([data-conversation-composer-overlay]) {
+body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:has([data-composer-overlay]) {
   padding: 12px 24px;
 }
 
 @media (max-width: 800px) {
-  body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:not(:has([data-conversation-composer-overlay])),
-  body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:has([data-conversation-composer-overlay]) {
+  body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:not(:has([data-composer-overlay])),
+  body[data-dsh-liquid-glass] [data-slot='conversation.session'] > :first-child:has([data-composer-overlay]) {
     padding-inline: 16px;
   }
 }
@@ -71,29 +71,29 @@ body[data-dsh-liquid-glass] [data-composer-seat] {
 
 /* Same inner gap as Chat: last ledger pixels stop pane-gutter above the
    input island. Official --dsh-composer-height is published on the scroller. */
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] {
+body[data-dsh-liquid-glass] [data-composer-overlay] {
   --dsh-trajectory-bottom-clearance: var(--dsh-composer-height, 152px);
   clip-path: inset(0 0 var(--dsh-composer-height, 152px) 0);
 }
 
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay]:has([role='tooltip']) {
+body[data-dsh-liquid-glass] [data-composer-overlay]:has([role='tooltip']) {
   clip-path: none;
 }
 
 /* Official trajectory paints --dsw-alias-bg-layer-1 on the host, toolbar,
    split, and the table itself. Clear those floors; row hover/chips stay. */
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay],
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] > *,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] > :last-child,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] > :last-child > *,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] section,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] section > *,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] table,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] thead,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] tbody,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] tr,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] th,
-body[data-dsh-liquid-glass] [data-conversation-composer-overlay] td {
+body[data-dsh-liquid-glass] [data-composer-overlay],
+body[data-dsh-liquid-glass] [data-composer-overlay] > *,
+body[data-dsh-liquid-glass] [data-composer-overlay] > :last-child,
+body[data-dsh-liquid-glass] [data-composer-overlay] > :last-child > *,
+body[data-dsh-liquid-glass] [data-composer-overlay] section,
+body[data-dsh-liquid-glass] [data-composer-overlay] section > *,
+body[data-dsh-liquid-glass] [data-composer-overlay] table,
+body[data-dsh-liquid-glass] [data-composer-overlay] thead,
+body[data-dsh-liquid-glass] [data-composer-overlay] tbody,
+body[data-dsh-liquid-glass] [data-composer-overlay] tr,
+body[data-dsh-liquid-glass] [data-composer-overlay] th,
+body[data-dsh-liquid-glass] [data-composer-overlay] td {
   background-color: transparent;
 }
 `

@@ -26,7 +26,7 @@ body[data-dsh-liquid-glass] [data-slot='conversation.composer.dock'] > :first-ch
 
 /* Markdown inline code in the transcript only — settings cards keep
    official chips (e.g. the agent-preset id). */
-body[data-dsh-liquid-glass] [data-slot='conversation'] :not(pre) > code {
+body[data-dsh-liquid-glass] [data-slot='main.conversation'] :not(pre) > code {
   background: var(--lg-control-bg);
   color: var(--lg-text-primary);
   border: 1px solid var(--lg-border);
