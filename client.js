@@ -260,8 +260,11 @@ body[data-dsh-liquid-glass] [data-rightbar-col] {
   z-index: 3;
 }
 
+/* 不要覆写官方 .P3OORG_panel 的 position:absolute; top:0; bottom:0; right:0。
+   写成 relative 会让面板退回「内容高度」（"开始" 页实测 642px），
+   玻璃岛只画到中段就断掉，下面露出壁纸。absolute 本身已是 ::before 的
+   定位祖先，无需再声明 relative。 */
 body[data-dsh-liquid-glass] [data-sidebar-right-panel] {
-  position: relative;
   isolation: isolate;
   background: transparent;
 }

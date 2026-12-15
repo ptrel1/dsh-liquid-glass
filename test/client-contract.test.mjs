@@ -84,6 +84,8 @@ test('title island plate is contained by the header (0.3.0 header is static)', (
 test('right sidebar (dockkit) is a glass island with the shared shell radius', () => {
   const panel = cssBlock('[data-sidebar-right-panel]')
   assert.match(panel, /background:\s*transparent/)
+  // 不能覆写官方 absolute 定位，否则面板高度塌成内容高度（岛只画一半）
+  assert.doesNotMatch(panel, /position:\s*/)
   const plate = cssBlock('[data-sidebar-right-panel]::before')
   assert.match(plate, /border-radius:\s*var\(--lg-radius-shell\)/)
   assert.match(plate, /backdrop-filter:\s*blur\(var\(--lg-blur-shell\)\)/)
