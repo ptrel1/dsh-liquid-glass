@@ -120,7 +120,7 @@ src/client/
   └── sync-queue.js   写入队列 + revision 轮询（带 stop）
 ```
 
-### 四、DSH 0.3.0 适配（v0.14.0，20261215）
+### 四、DSH 0.3.0 适配（v0.14.0 / v0.14.1，20261215）
 
 DSH 0.3.0 改了会话区/头部的 DOM 命名，并新增右侧栏（dockkit）。旧选择器失配后，
 正文岛、标题岛会退回官方直角底，右侧栏则完全没有玻璃材质 —— 观感就是"很多尖角"。
@@ -137,6 +137,7 @@ DSH 0.3.0 改了会话区/头部的 DOM 命名，并新增右侧栏（dockkit）
   `css/conversation-scroll.js`、`css/cards.js`、`css/a11y.js`、`metrics.js`、`optics-measure.js`
 - 新增 `src/client/css/rightbar-island.js`（三栏共用同一套圆角/材质语言）
 - 测试 fixtures 升级为 0.3.0 DOM（`test/fixtures/dsh-0.3.0*.html`），契约测试同步改选择器
+- v0.14.1 顶部几何修正：0.3.0 header 高 76px 且 tabs/激活下划线贴底，标题岛 `--lg-title-foot` 从 8px 改 0px 包住 tabs 栏；滚动容器 `clip-path` 顶部 inset 从 `--lg-pane-gutter`(8px) 改 `--lg-island-gap`(3px)，与正文岛顶（79px）重合，消除顶行被横切悬空
 - ⚠️ 本版 CSS 按 0.3.0 写入，不再匹配 0.2.x 的 `conversation` 槽名（在 0.2.x 上会退回官方表面）
 
 ## 与上游的关系

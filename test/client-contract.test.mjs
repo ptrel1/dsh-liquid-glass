@@ -326,7 +326,7 @@ test('structure hosts do not carry filter or backdrop-filter on the node itself'
   }
   const scroller = cssBlock('[data-conversation-scroll]')
   assert.match(scroller, /margin-inline:\s*var\(--lg-pane-gutter\)/)
-  assert.match(scroller, /clip-path:\s*inset\(var\(--lg-pane-gutter\) 0 0 0 round var\(--lg-radius-shell\)\)/)
+  assert.match(scroller, /clip-path:\s*inset\(var\(--lg-island-gap\) 0 0 0 round var\(--lg-radius-shell\)\)/)
   assert.doesNotMatch(scroller, /overflow/)
   assert.doesNotMatch(scroller, /scrollbar-gutter/)
   const heroScroll = cssBlock("[data-slot='main.conversation'] > [data-phase='hero'] [data-conversation-scroll]")
@@ -349,7 +349,7 @@ test('each glass island owns a local ::before material', () => {
   assert.match(pane, /--lg-header-height/)
   assert.match(pane, /left:\s*var\(--lg-island-split\)/)
   assert.match(clientSource, /--lg-island-split:\s*4px/)
-  assert.match(clientSource, /--lg-title-foot:\s*8px/)
+  assert.match(clientSource, /--lg-title-foot:\s*0px/)
   assert.match(clientSource, /--lg-island-gap:\s*3px/)
   assert.match(clientSource, /--lg-dock-gap:\s*6px/)
   assert.match(pane, /top:\s*calc\(var\(--lg-header-height, 84px\) \+ var\(--lg-island-gap\)\)/)

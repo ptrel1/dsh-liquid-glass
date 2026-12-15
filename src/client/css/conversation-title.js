@@ -20,8 +20,9 @@ body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::after {
 }
 
 /* Title island shares the transcript island's left/right edges and frames
-   Session log / header utilities. Stops above the official tab underline so
-   that rail sits in the gap and bisects it. */
+   title row + tabs. 0.3.0：header 76px，tabs 行与激活下划线都在 header
+   底部；岛底边贴 header 底（--lg-title-foot: 0px）才包住 tabs 栏——
+   否则岛底边切在 tabs 行里，下划线落到标题岛/正文岛之间的缝里。 */
 body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::before {
   content: '';
   position: absolute;

@@ -45,7 +45,10 @@ body[data-dsh-liquid-glass] {
   --lg-pane-gutter: 8px;
   --lg-island-split: 4px;
   --lg-title-top: 6px;
-  --lg-title-foot: 8px;
+  /* 0.3.0：header 高 76px，tabs 行（50–75）与激活下划线（74–76）都在
+     header 底部。标题岛贴到 header 底边，才包得住整个 tabs 栏；
+     与正文岛之间靠 --lg-island-gap 留 3px。 */
+  --lg-title-foot: 0px;
   --lg-island-gap: 3px;
   --lg-dock-gap: 6px;
   /* 修复(20261022)：文字色改为跟随宿主变量，不再硬编码。

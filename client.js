@@ -136,7 +136,10 @@ body[data-dsh-liquid-glass] {
   --lg-pane-gutter: 8px;
   --lg-island-split: 4px;
   --lg-title-top: 6px;
-  --lg-title-foot: 8px;
+  /* 0.3.0：header 高 76px，tabs 行（50–75）与激活下划线（74–76）都在
+     header 底部。标题岛贴到 header 底边，才包得住整个 tabs 栏；
+     与正文岛之间靠 --lg-island-gap 留 3px。 */
+  --lg-title-foot: 0px;
   --lg-island-gap: 3px;
   --lg-dock-gap: 6px;
   /* 修复(20261022)：文字色改为跟随宿主变量，不再硬编码。
@@ -426,8 +429,9 @@ body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::after {
 }
 
 /* Title island shares the transcript island's left/right edges and frames
-   Session log / header utilities. Stops above the official tab underline so
-   that rail sits in the gap and bisects it. */
+   title row + tabs. 0.3.0：header 76px，tabs 行与激活下划线都在 header
+   底部；岛底边贴 header 底（--lg-title-foot: 0px）才包住 tabs 栏——
+   否则岛底边切在 tabs 行里，下划线落到标题岛/正文岛之间的缝里。 */
 body[data-dsh-liquid-glass] [data-slot='conversation.header'] > header::before {
   content: '';
   position: absolute;
@@ -485,13 +489,15 @@ body[data-dsh-liquid-glass][data-dsh-sidebar-collapsed] [data-dsh-better-sidebar
     var cssConversationScroll = String.raw`
 /* Inset the official scroller so its stable gutter/scrollbar sit inside the
    transcript island. Do not touch overflow or scrollbar-gutter. clip-path
-   (not overflow) keeps fast-scroll pixels inside the island; the 3px top
-   inset is the title/pane gap so text cannot paint into G. */
+   (not overflow) keeps fast-scroll pixels inside the island. 顶部 inset 用
+   --lg-island-gap(3px)：滚动区顶 = header 底(76)，正文岛顶 = 76+3 = 79，
+   裁剪线必须与岛顶重合（0.3.0 实测：原 8px 会让切口比岛顶低 5px，
+   第一行被横切且悬空）。 */
 body[data-dsh-liquid-glass] [data-conversation-scroll] {
   margin-inline: var(--lg-pane-gutter);
   margin-bottom: var(--lg-pane-gutter);
   border-radius: 0 0 var(--lg-radius-shell) var(--lg-radius-shell);
-  clip-path: inset(var(--lg-pane-gutter) 0 0 0 round var(--lg-radius-shell));
+  clip-path: inset(var(--lg-island-gap) 0 0 0 round var(--lg-radius-shell));
 }
 
 body[data-dsh-liquid-glass] [data-slot='main.conversation'] > [data-phase='hero'] [data-conversation-scroll] {
