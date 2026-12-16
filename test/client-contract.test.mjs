@@ -96,6 +96,9 @@ test('right sidebar (dockkit) is a glass island with the shared shell radius', (
   assert.doesNotMatch(clientSource, /\[data-sidebar-right-panel\]::before/)
   // 内层 dockkit 容器必须透明，否则玻璃岛被底色盖住
   assert.match(clientSource, /\[data-sidebar-right-panel\] \[data-dockkit-pane\]/)
+  // 官方列 0 的 0.5px 左分隔线要隐藏（保留宽度、只改颜色）
+  assert.match(clientSource, /\[data-dockkit-host='dock'\]\[data-dockkit-column='0'\] > \[data-dockkit-pane\] \{[^}]*border-left-color:\s*transparent/)
+
 })
 
 test('message action rows are not glass islands and do not clip tooltips', () => {

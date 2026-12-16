@@ -52,6 +52,13 @@ body[data-dsh-liquid-glass] [data-sidebar-right-panel] [data-sidebar-right-guide
   background: transparent;
 }
 
+/* 官方 dockkit 在第 0 列 tabHost 左侧画 0.5px 分隔线（--dsw-alias-border-l4）;
+   玻璃岛已有自己的 1px 描边，这条官方白线夹在两岛之间很突兀。
+   改成透明而不是 border-left:none，保留 1px 布局宽度避免内容左移。 */
+body[data-dsh-liquid-glass] [data-sidebar-right-panel] [data-dockkit-host='dock'][data-dockkit-column='0'] > [data-dockkit-pane] {
+  border-left-color: transparent;
+}
+
 /* 移动端 GPU 降级：与侧栏/正文一致，仅保留原生 blur()。 */
 @media (max-width: 800px) {
   body[data-dsh-liquid-glass] [data-sidebar-right-panel][data-sidebar-right-open]::before {
